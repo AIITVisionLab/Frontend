@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实时视频流</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        /* video.html 主题覆盖 */
+        :root {
+            --color-primary: #79e7cf;
+            --color-primary-hover: #93f0da;
+            --color-bg-main: #06111b;
+            --color-panel-bg: rgba(10, 22, 42, 0.86);
+            --color-border: rgba(135, 182, 233, 0.18);
+            --color-text-main: #eef6ff;
+            --color-text-muted: #9bb0c6;
+            --color-warning: #ffb84d;
+            --color-danger: #ff7a7a;
+            --shadow-panel: 0 18px 70px rgba(0, 0, 0, 0.36);
+
+            --panel: var(--color-panel-bg);
+            --line: var(--color-border);
+            --text: var(--color-text-main);
+            --muted: var(--color-text-muted);
+            --accent: var(--color-primary);
+            --warn: var(--color-warning);
+            --danger: var(--color-danger);
+            --radius: var(--radius-lg);
+            --shadow: var(--shadow-panel);
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background:
+                radial-gradient(circle at top right, rgba(121, 231, 207, 0.14), transparent 35%),
+                linear-gradient(155deg, #06111b 0%, #0d1a2d 50%, #10233b 100%);
+            color: var(--text);
+            padding: 28px;
+        }
+
+        .shell {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        .topbar,
+        .panel {
+            padding: 22px;
+        }
+
+        .topbar {
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .topbar h1 {
+            margin: 0 0 6px;
+            font-size: 28px;
+        }
+
+        .topbar p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .actions a,
+        .actions button {
+            border: 0;
+            border-radius: 999px;
+            padding: 10px 18px;
+            text-decoration: none;
+            background: linear-gradient(135deg, var(--accent), #93f0da);
+            color: #07131b;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .actions .secondary {
+            background: rgba(255,255,255,0.08);
+            color: var(--text);
+            border: 1px solid var(--line);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            padding: 22px;
+        }
+
+        .pill {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(121, 231, 207, 0.12);
+            color: var(--accent);
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .info-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .info-item {
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .info-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .info-item strong,
+        .info-item a {
+            color: var(--text);
+            font-size: 15px;
+            word-break: break-all;
+            text-decoration: none;
+        }
+
+        .info-item a:hover {
+            color: var(--accent);
+        }
+
+        .viewer {
+            display: grid;
+            gap: 18px;
+        }
+
+        .hint {
+            color: var(--muted);
+            line-height: 1.75;
+            margin: 0;
+        }
+
+        .frame-wrap {
+            position: relative;
+            min-height: 720px;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #000;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        iframe {
+            width: 100%;
+            min-height: 720px;
+            border: 0;
+            background: #000;
+            display: block;
+        }
+
+        .placeholder {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 24px;
+            background: linear-gradient(180deg, rgba(2, 6, 12, 0.65), rgba(2, 6, 12, 0.88));
+        }
+
+        .placeholder.hidden {
+            display: none;
+        }
+
+        .placeholder-box {
+            max-width: 420px;
+        }
+
+        .placeholder-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 22px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 14px;
+            font-size: 28px;
+            background: rgba(255,255,255,0.08);
+            color: #58d7ff;
+        }
+
+        .placeholder h2 {
+            margin: 0 0 10px;
+            font-size: 20px;
+        }
+
+        .placeholder p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .link-group {
+            display: grid;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 1040px) {
+            .layout { grid-template-columns: 1fr; }
+            .frame-wrap, iframe { min-height: 420px; }
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <section class="topbar glass-panel">
+        <div>
+            <h1>实时视频流页面</h1>
+            <p>这里按 `static.demo` 的方式作为独立视频页承载播放器，首页的视频流模块点击入口后会跳到这里。</p>
+        </div>
+        <div class="actions">
+            <a href="/index.html" class="secondary">返回首页</a>
+            <button id="refresh-btn" type="button">刷新视频</button>
+        </div>
+    </section>
+
+    <section class="layout">
+        <aside class="panel glass-panel">
+            <div class="pill" id="stream-status">正在读取视频流状态...</div>
+            <div class="info-list" id="stream-info"></div>
+            <div class="link-group">
+                <div class="info-item">
+                    <span>播放器地址</span>
+                    <a id="player-link" href="#" target="_blank" rel="noreferrer">--</a>
+                </div>
+                <div class="info-item">
+                    <span>网关页面</span>
+                    <a id="gateway-link" href="#" target="_blank" rel="noreferrer">--</a>
+                </div>
+            </div>
+        </aside>
+
+        <section class="viewer">
+            <div class="panel glass-panel">
+                <p class="hint" id="stream-hint">正在加载视频播放页面...</p>
+            </div>
+            <div class="panel glass-panel">
+                <div class="frame-wrap">
+                    <iframe id="player-frame" allow="autoplay; fullscreen; camera; microphone"></iframe>
+                    <div class="placeholder" id="player-placeholder">
+                        <div class="placeholder-box">
+                            <div class="placeholder-icon" id="placeholder-icon">!</div>
+                            <h2 id="placeholder-title">正在等待视频流</h2>
+                            <p id="placeholder-text">页面已经准备好播放器区域，等接口返回流地址后会自动加载。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </section>
+</div>
+
+<script>
+    const VIDEO_API_URL = '/api/video/streams';
+    let currentFrameSrc = '';
+
+    async function guardLogin() {
+        try {
+            const resp = await fetch('/api/check-login', { cache: 'no-store' });
+            const json = await resp.json();
+            if (!json.loggedIn) {
+                window.location.href = '/login.html';
+                return false;
+            }
+            return true;
+        } catch (error) {
+            window.location.href = '/login.html';
+            return false;
+        }
+    }
+
+    function normalizePayload(payload) {
+        if (Array.isArray(payload)) return { code: 0, msg: '', data: payload };
+        if (payload && Array.isArray(payload.data)) return { code: payload.code, msg: payload.msg, data: payload.data };
+        return { code: payload?.code, msg: payload?.msg, data: [] };
+    }
+
+    function setStreamStatus(text, mode) {
+        const el = document.getElementById('stream-status');
+        const styles = {
+            ok: { background: 'rgba(121, 231, 207, 0.12)', color: 'var(--accent)' },
+            warn: { background: 'rgba(255, 184, 77, 0.14)', color: 'var(--warn)' },
+            danger: { background: 'rgba(255, 122, 122, 0.14)', color: 'var(--danger)' }
+        };
+        const current = styles[mode] || styles.warn;
+        el.textContent = text;
+        el.style.background = current.background;
+        el.style.color = current.color;
+    }
+
+    function item(label, value) {
+        return `<div class="info-item"><span>${label}</span><strong>${value}</strong></div>`;
+    }
+
+    function setLink(id, url) {
+        const el = document.getElementById(id);
+        if (!url) {
+            el.textContent = '--';
+            el.href = '#';
+            return;
+        }
+        el.textContent = url;
+        el.href = url;
+    }
+
+    function setPlaceholder(icon, title, text) {
+        document.getElementById('placeholder-icon').textContent = icon;
+        document.getElementById('placeholder-title').textContent = title;
+        document.getElementById('placeholder-text').textContent = text;
+    }
+
+    function togglePlaceholder(show) {
+        document.getElementById('player-placeholder').classList.toggle('hidden', !show);
+    }
+
+    function setFrame(url) {
+        const frame = document.getElementById('player-frame');
+        if (!url) {
+            if (currentFrameSrc) {
+                frame.removeAttribute('src');
+                currentFrameSrc = '';
+            }
+            return;
+        }
+        if (currentFrameSrc === url) return;
+        currentFrameSrc = url;
+        frame.src = url;
+    }
+
+    async function loadStream() {
+        const infoEl = document.getElementById('stream-info');
+        const hint = document.getElementById('stream-hint');
+
+        try {
+            const resp = await fetch(VIDEO_API_URL, { cache: 'no-store' });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+            const payload = normalizePayload(await resp.json());
+            const okCode = payload.code == null || payload.code === 0 || payload.code === 200;
+            const stream = payload.data[0];
+
+            if (!okCode || !stream) {
+                infoEl.innerHTML = item('状态', '未获取到视频流信息');
+                hint.textContent = payload.msg || '当前没有配置可播放的视频流。';
+                setStreamStatus('暂无视频流', 'danger');
+                setLink('player-link', '');
+                setLink('gateway-link', '');
+                setFrame('');
+                setPlaceholder('!', '暂无视频流', '后端暂未返回可用的视频流配置。');
+                togglePlaceholder(true);
+                return;
+            }
+
+            const playerUrl = stream.playerUrl || '';
+            const gatewayUrl = stream.gatewayPageUrl || '';
+            const frameUrl = playerUrl || gatewayUrl || '';
+            const available = !!stream.available;
+
+            setStreamStatus(available ? '视频流在线' : '视频流不可用', available ? 'ok' : 'warn');
+            hint.textContent = available
+                ? `默认流 ${stream.streamId || '--'} 已就绪，页面会优先加载播放器地址。`
+                : '已获取到视频流信息，但当前流状态不可用，可以先通过地址排查。';
+
+            infoEl.innerHTML = [
+                item('流标识', stream.streamId || '--'),
+                item('设备 ID', stream.deviceId || '--'),
+                item('显示名称', stream.displayName || '--'),
+                item('播放模式', `${stream.preferredMode || '--'} / ${stream.fallbackMode || '--'}`),
+                item('公网主机', stream.publicHost ? `${stream.publicHost}${stream.webrtcPort ? `:${stream.webrtcPort}` : ''}` : '--'),
+                item('AI 转发', stream.aiResultForwarded ? '已收到 AI 结果' : '尚未收到 AI 结果')
+            ].join('');
+
+            setLink('player-link', playerUrl);
+            setLink('gateway-link', gatewayUrl);
+
+            if (frameUrl) {
+                setFrame(frameUrl);
+                setPlaceholder('>', '播放器加载中', '如果浏览器阻止内嵌播放，你也可以直接点击左侧地址在新窗口打开。');
+                togglePlaceholder(true);
+            } else {
+                setFrame('');
+                setPlaceholder('!', '未配置播放地址', '后端还没有返回 playerUrl 或 gatewayPageUrl。');
+                togglePlaceholder(true);
+            }
+        } catch (error) {
+            infoEl.innerHTML = item('状态', '视频流服务连接失败');
+            hint.textContent = '当前未能从 /api/video/streams 拉取数据，请检查后端接口或网络连通性。';
+            setStreamStatus('连接失败', 'warn');
+            setLink('player-link', '');
+            setLink('gateway-link', '');
+            setFrame('');
+            setPlaceholder('!', '视频流加载失败', '接口恢复后刷新本页即可重新尝试加载。');
+            togglePlaceholder(true);
+        }
+    }
+
+    document.getElementById('refresh-btn').addEventListener('click', () => {
+        loadStream().catch(console.error);
+    });
+
+    document.getElementById('player-frame').addEventListener('load', () => {
+        if (currentFrameSrc) togglePlaceholder(false);
+    });
+
+    (async () => {
+        const ok = await guardLogin();
+        if (!ok) return;
+        await loadStream();
+    })();
+</script>
+</body>
+</html>

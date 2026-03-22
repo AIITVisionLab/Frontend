@@ -6,36 +6,32 @@
     <title>控制台 - 机柜状态检测与远程运维平台</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/common.css">
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
     <meta http-equiv="Cache-Control" content="no-store" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     <style>
-        /* 深度融合科技暗黑主题 */
+        /* 深度融合科技暗黑主题 — 变量映射到 common.css tokens */
         :root {
-            --bg: #07111f;
+            --bg: var(--color-bg-main);
             --bg2: #0b1830;
-            --panel: rgba(255,255,255,.05);
+            --panel: var(--color-panel-bg);
             --panel-strong: rgba(255,255,255,.08);
-            --line: rgba(255,255,255,.12);
-            --text-main: #edf4ff;
-            --text-sub: #9eb1ca;
-            --primary: #57d8ff;
-            --primary-2: #6d7cff;
-            --success: #2bd576;
-            --warning: #ffb84d;
-            --danger: #ff6b6b;
-            --shadow: 0 20px 60px rgba(0,0,0,.35);
-            --radius-xl: 22px;
+            --line: var(--color-border);
+            --text-main: var(--color-text-main);
+            --text-sub: var(--color-text-muted);
+            --primary: var(--color-primary);
+            --primary-2: var(--color-primary-hover);
+            --success: var(--color-success);
+            --warning: var(--color-warning);
+            --danger: var(--color-danger);
+            --shadow: var(--shadow-panel);
+            --radius-xl: var(--radius-lg);
             --radius-lg: 18px;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
         body {
-            min-height: 100vh;
-            font-family: "Microsoft YaHei", "PingFang SC", "Roboto", sans-serif;
-            color: var(--text-main);
             background:
                     radial-gradient(circle at top left, rgba(87,216,255,.16), transparent 30%),
                     radial-gradient(circle at top right, rgba(109,124,255,.14), transparent 32%),
@@ -55,11 +51,6 @@
         }
 
         .layout { max-width: 1380px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; position: relative; z-index: 1; }
-
-        .glass-panel {
-            background: var(--panel); border: 1px solid var(--line);
-            backdrop-filter: blur(16px); border-radius: var(--radius-xl); box-shadow: var(--shadow);
-        }
 
         /* 顶部导航区 */
         .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px; }
@@ -94,20 +85,11 @@
             display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px;
             border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--text-sub); font-size: .92rem;
         }
-        .btn {
-            border: 1px solid transparent; border-radius: 14px; cursor: pointer; padding: 12px 18px;
-            font-size: .95rem; font-weight: 700; transition: .25s ease; display: inline-flex; align-items: center; gap: 8px;
-        }
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary), var(--primary-2));
-            color: #06101d; box-shadow: 0 12px 36px rgba(87,216,255,.25);
-        }
-        .btn-secondary { background: rgba(255,255,255,.05); color: var(--text-main); border: 1px solid var(--line); }
-        .btn-outline { background: rgba(87,216,255,.1); color: var(--primary); border: 1px solid rgba(87,216,255,.3); }
-        .btn:hover { transform: translateY(-2px); }
+
+        /* index.html 按钮覆盖 — 使用 common.css .btn 基础 */
         .btn-primary:hover { box-shadow: 0 16px 42px rgba(87,216,255,.35); }
 
-        /* --- 第一页：概览视图样式 --- */
+        .tag { min-width: 86px; padding: 6px 14px; }
         .hero { display: grid; grid-template-columns: 1.35fr .95fr; gap: 20px; }
         .hero-panel { padding: 34px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
         .hero-panel::after {
@@ -158,12 +140,6 @@
         }
         .info-label { display: inline-flex; align-items: center; gap: 10px; color: #dce9fa; font-weight: 500; font-size: 15px; }
         .info-value { font-weight: 700; text-align: right; }
-        .tag { display: inline-flex; align-items: center; justify-content: center; min-width: 86px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid transparent;}
-        .tag.safe { color: var(--success); background: rgba(43,213,118,.15); border-color: rgba(43,213,118,.3); }
-        .tag.warn { color: var(--warning); background: rgba(255,184,77,.15); border-color: rgba(255,184,77,.3); }
-        .tag.danger { color: var(--danger); background: rgba(255,107,107,.15); border-color: rgba(255,107,107,.3); }
-        .tag.info { color: var(--primary); background: rgba(87,216,255,.15); border-color: rgba(87,216,255,.3); }
-        .tag.off { color: var(--text-sub); background: rgba(255,255,255,.08); border-color: var(--line); }
 
         .timeline { display: grid; gap: 16px; }
         .timeline-item {
@@ -244,16 +220,75 @@
         .modal-overlay.show { display: grid; }
         .modal { background: var(--bg2); padding: 36px; border-radius: var(--radius-xl); width: 440px; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.5); color: var(--text-main); }
         .modal h3 { margin-bottom: 24px; font-size: 22px; display: flex; align-items: center; gap: 10px; color: #fff;}
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; margin-bottom: 10px; color: var(--text-sub); font-size: 15px; }
         .form-group input { width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 12px; outline: none; background: rgba(0,0,0,.2); color: #fff; font-size: 16px; transition: .2s; }
         .form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(87,216,255,.15); }
         .modal-actions { display: flex; justify-content: flex-end; gap: 14px; margin-top: 30px; }
+
+        .video-stream-panel { display: grid; gap: 18px; }
+        .video-panel-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+        .video-refresh-btn { padding: 10px 14px; font-size: 14px; }
+        .video-stage {
+            display: grid; gap: 16px; padding: 18px; border-radius: 20px;
+            background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+            border: 1px solid var(--line); transition: .25s ease;
+        }
+        .video-stage.is-online {
+            background: linear-gradient(180deg, rgba(43,213,118,.08), rgba(87,216,255,.04));
+            border-color: rgba(43,213,118,.24);
+        }
+        .video-stage.is-offline {
+            background: linear-gradient(180deg, rgba(255,107,107,.08), rgba(255,255,255,.03));
+            border-color: rgba(255,107,107,.22);
+        }
+        .video-stage.is-warning {
+            background: linear-gradient(180deg, rgba(255,184,77,.09), rgba(255,255,255,.03));
+            border-color: rgba(255,184,77,.24);
+        }
+        .video-stage-head { display: flex; align-items: center; gap: 14px; }
+        .video-status-icon {
+            width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center;
+            font-size: 22px; background: rgba(255,255,255,.08); color: var(--text-sub); flex-shrink: 0;
+        }
+        .video-stage-meta h4 { color: #fff; font-size: 18px; margin-bottom: 6px; }
+        .video-stage-meta p { color: var(--text-sub); font-size: 14px; line-height: 1.65; }
+        .video-frame-shell {
+            position: relative; min-height: 300px; border-radius: 18px; overflow: hidden;
+            background: linear-gradient(180deg, #03070d, #08111d); border: 1px solid rgba(255,255,255,.08);
+        }
+        .video-frame { width: 100%; min-height: 300px; border: 0; background: #000; display: block; }
+        .video-frame-placeholder {
+            position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+            padding: 24px; background: linear-gradient(180deg, rgba(4,8,14,.72), rgba(4,8,14,.88));
+        }
+        .video-frame-placeholder.hidden { display: none; }
+        .video-frame-empty-icon {
+            width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center;
+            background: rgba(255,255,255,.08); color: var(--primary); font-size: 26px; margin: 0 auto 12px;
+        }
+        .video-frame-placeholder h5 { color: #fff; font-size: 18px; margin-bottom: 8px; }
+        .video-frame-placeholder p { color: var(--text-sub); line-height: 1.75; max-width: 420px; }
+        .video-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .video-link-stack { display: grid; gap: 12px; }
+        .video-link-card {
+            padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.03); border: 1px solid var(--line);
+        }
+        .video-link-label { display: block; color: var(--text-sub); font-size: 13px; margin-bottom: 8px; }
+        .video-link-value { color: #fff; font-weight: 700; word-break: break-all; text-decoration: none; }
+        .video-link-value:hover { color: var(--primary); }
+        .video-link-value.is-empty { color: var(--text-sub); pointer-events: none; }
+        .video-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .video-actions .btn { flex: 1 1 100%; justify-content: center; text-decoration: none; }
+        .btn.is-disabled { opacity: .55; pointer-events: none; box-shadow: none; transform: none; }
 
         @media (max-width: 1180px) {
             .hero, .main-grid, .history-grid-layout { grid-template-columns: 1fr; }
             .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .date-picker-wrapper { flex-wrap: wrap; }
+            .video-info-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 680px) {
+            .video-panel-actions, .video-actions { flex-direction: column; align-items: stretch; }
         }
     </style>
 </head>
@@ -362,13 +397,64 @@
                     <div class="info-row"><div class="info-label"><i class="fa-solid fa-shield-heart"></i> 错误码</div><div class="info-value" style="color:#fff;"><span id="error-code-text">--</span></div></div>
                 </div>
             </article>
-            <article class="panel glass-panel">
-                <div class="panel-header"><div class="panel-title"><i class="fa-solid fa-list-check"></i><h3>状态说明</h3></div></div>
-                <div class="timeline">
-                    <div class="timeline-item"><div class="timeline-dot"><i class="fa-solid fa-check"></i></div><div><h4 style="color:#fff; margin-bottom:6px;">安全运行</h4><p style="color:var(--text-sub); font-size:14px; line-height:1.6;">错误码为 0，展示绿色状态，蜂鸣器关闭。</p></div></div>
-                    <div class="timeline-item"><div class="timeline-dot" style="color:var(--warning); border-color:var(--warning); background:rgba(255,184,77,.1);"><i class="fa-solid fa-triangle-exclamation"></i></div><div><h4 style="color:#fff; margin-bottom:6px;">警告状态</h4><p style="color:var(--text-sub); font-size:14px; line-height:1.6;">错误码为 1，系统检测到异常趋势。</p></div></div>
-                    <div class="timeline-item"><div class="timeline-dot" style="color:var(--danger); border-color:var(--danger); background:rgba(255,107,107,.1);"><i class="fa-solid fa-radiation"></i></div><div><h4 style="color:#fff; margin-bottom:6px;">严重告警</h4><p style="color:var(--text-sub); font-size:14px; line-height:1.6;">错误码为 2，高风险状态需要立即处理。</p></div></div>
-                    <div class="timeline-item"><div class="timeline-dot" style="color:var(--text-sub); border-color:var(--line); background:rgba(255,255,255,.05);"><i class="fa-solid fa-link-slash"></i></div><div><h4 style="color:#fff; margin-bottom:6px;">设备离线/失联</h4><p style="color:var(--text-sub); font-size:14px; line-height:1.6;">超过设定的心跳周期未收到数据，或网关网络断开。</p></div></div>
+            <article class="panel glass-panel video-stream-panel" id="video-stream-panel">
+                <div class="panel-header">
+                    <div class="panel-title"><i class="fa-solid fa-video"></i><h3>实时视频流</h3></div>
+                    <div class="video-panel-actions">
+                        <span class="pill" id="vs-avail-pill"><i class="fa-solid fa-spinner fa-spin"></i> 检测中</span>
+                        <button class="btn btn-secondary video-refresh-btn" id="vs-refresh-btn" type="button">
+                            <i class="fa-solid fa-rotate"></i> 刷新视频
+                        </button>
+                    </div>
+                </div>
+
+                <div class="video-stage" id="vs-banner">
+                    <div class="video-stage-head">
+                        <div class="video-status-icon" id="vs-banner-icon"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                        <div class="video-stage-meta">
+                            <h4 id="vs-display-name">正在获取视频流...</h4>
+                            <p id="vs-banner-desc">连接中，页面会优先尝试加载播放器地址，并保留独立排查入口。</p>
+                        </div>
+                    </div>
+
+                    <div class="video-frame-shell">
+                        <iframe id="vs-player-frame" class="video-frame" title="实时视频流播放器" allow="autoplay; fullscreen; camera; microphone"></iframe>
+                        <div class="video-frame-placeholder" id="vs-frame-placeholder">
+                            <div>
+                                <div class="video-frame-empty-icon" id="vs-placeholder-icon"><i class="fa-solid fa-video"></i></div>
+                                <h5 id="vs-placeholder-title">正在加载播放器</h5>
+                                <p id="vs-placeholder-text">如果浏览器无法直接嵌入播放，你也可以使用下方按钮打开播放器地址或网关页面。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="video-info-grid">
+                    <div class="info-row"><div class="info-label"><i class="fa-solid fa-fingerprint" style="color:#9eb1ca;"></i> 流标识</div><div class="info-value" id="vs-stream-id">--</div></div>
+                    <div class="info-row"><div class="info-label"><i class="fa-solid fa-microchip" style="color:#9eb1ca;"></i> 设备 ID</div><div class="info-value" id="vs-device-id">--</div></div>
+                    <div class="info-row"><div class="info-label"><i class="fa-solid fa-play" style="color:#9eb1ca;"></i> 首选模式</div><div class="info-value" id="vs-mode">--</div></div>
+                    <div class="info-row"><div class="info-label"><i class="fa-solid fa-rotate-left" style="color:#9eb1ca;"></i> 回退模式</div><div class="info-value" id="vs-fallback">--</div></div>
+                    <div class="info-row"><div class="info-label"><i class="fa-solid fa-globe" style="color:#9eb1ca;"></i> 公网地址</div><div class="info-value" style="word-break:break-all;" id="vs-host">--</div></div>
+                    <div class="info-row"><div class="info-label"><i class="fa-solid fa-tower-broadcast" style="color:#9eb1ca;"></i> WebRTC 端口</div><div class="info-value" id="vs-port">--</div></div>
+                    <div class="info-row"><div class="info-label"><i class="fa-solid fa-brain" style="color:#9eb1ca;"></i> AI 结果转发</div><div class="info-value"><span id="vs-ai" class="tag off">--</span></div></div>
+                    <div class="info-row"><div class="info-label"><i class="fa-solid fa-clock" style="color:#9eb1ca;"></i> 最近刷新</div><div class="info-value" id="vs-last-refresh">--</div></div>
+                </div>
+
+                <div class="video-link-stack">
+                    <div class="video-link-card">
+                        <span class="video-link-label">播放器地址</span>
+                        <a id="vs-player-url" class="video-link-value is-empty" href="#" target="_blank" rel="noreferrer">--</a>
+                    </div>
+                    <div class="video-link-card">
+                        <span class="video-link-label">网关页面</span>
+                        <a id="vs-gateway-url" class="video-link-value is-empty" href="#" target="_blank" rel="noreferrer">--</a>
+                    </div>
+                </div>
+
+                <div class="video-actions">
+                    <a id="vs-enter-btn" href="/console/video.html" class="btn btn-primary">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> 进入视频流页面
+                    </a>
                 </div>
             </article>
         </section>
@@ -430,11 +516,21 @@
         <div class="panel glass-panel" style="min-height: 600px;">
             <div class="panel-header">
                 <div class="panel-title"><i class="fa-solid fa-clipboard-list"></i><h3>系统告警与运行日志</h3></div>
-                <div class="log-filter-group" id="log-filters">
-                    <button class="log-filter-btn active" data-type="all">全部记录</button>
-                    <button class="log-filter-btn" data-type="danger">硬件/系统故障</button>
-                    <button class="log-filter-btn" data-type="warn">环境越限告警</button>
-                    <button class="log-filter-btn" data-type="info">常规运行日志</button>
+                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                    <div class="date-picker-wrapper">
+                        <i class="fa-regular fa-calendar"></i>
+                        <input type="date" id="log-date-start">
+                        <span style="color:var(--text-sub);">至</span>
+                        <input type="date" id="log-date-end">
+                        <button class="btn btn-primary" style="padding:8px 16px;" id="btn-log-date-search"><i class="fa-solid fa-magnifying-glass"></i> 查询</button>
+                        <button class="btn btn-secondary" style="padding:8px 16px;" id="btn-log-date-reset">重置</button>
+                    </div>
+                    <div class="log-filter-group" id="log-filters">
+                        <button class="log-filter-btn active" data-type="all">全部记录</button>
+                        <button class="log-filter-btn" data-type="danger">硬件/系统故障</button>
+                        <button class="log-filter-btn" data-type="warn">环境越限告警</button>
+                        <button class="log-filter-btn" data-type="info">常规运行日志</button>
+                    </div>
                 </div>
             </div>
 
@@ -498,6 +594,8 @@
     // 2. 概览页数据轮询与更新
     // ==========================================
     const API_URL = '/api/status';
+    const VIDEO_API_URL = '/api/video/streams';
+    let currentVideoFrameSrc = '';
 
     function formatRelativeTime(date) {
         const diff = Math.floor((new Date() - date) / 1000);
@@ -506,8 +604,69 @@
         return `${Math.floor(diff/60)} 分钟前`;
     }
 
+    function formatDateTime(date = new Date()) {
+        return new Intl.DateTimeFormat('zh-CN', {
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        }).format(date);
+    }
+
     function setText(id, value, fallback = '--') { document.getElementById(id).textContent = value != null && value !== '' ? value : fallback; }
     function setTag(elementId, text, className) { const el = document.getElementById(elementId); el.textContent = text; el.className = `tag ${className}`; }
+
+    function setVideoLink(id, url) {
+        const el = document.getElementById(id);
+        if (!url) {
+            el.textContent = '--';
+            el.href = '#';
+            el.classList.add('is-empty');
+            return;
+        }
+        el.textContent = url;
+        el.href = url;
+        el.classList.remove('is-empty');
+    }
+
+    function setVideoPlaceholder(iconClass, title, text) {
+        document.getElementById('vs-placeholder-icon').innerHTML = `<i class="${iconClass}"></i>`;
+        document.getElementById('vs-placeholder-title').textContent = title;
+        document.getElementById('vs-placeholder-text').textContent = text;
+    }
+
+    function toggleVideoPlaceholder(show) {
+        document.getElementById('vs-frame-placeholder').classList.toggle('hidden', !show);
+    }
+
+    function setVideoStageState(state) {
+        const banner = document.getElementById('vs-banner');
+        banner.classList.remove('is-online', 'is-offline', 'is-warning');
+        if (state) banner.classList.add(state);
+    }
+
+    function setVideoFrameSrc(src) {
+        const frame = document.getElementById('vs-player-frame');
+        if (!src) {
+            if (currentVideoFrameSrc) {
+                frame.removeAttribute('src');
+                currentVideoFrameSrc = '';
+            }
+            return false;
+        }
+        if (currentVideoFrameSrc === src) return false;
+        currentVideoFrameSrc = src;
+        frame.src = src;
+        return true;
+    }
+
+    function getVideoStreamsFromResponse(payload) {
+        if (Array.isArray(payload)) return { code: 0, msg: '', data: payload };
+        if (payload && Array.isArray(payload.data)) return { code: payload.code, msg: payload.msg, data: payload.data };
+        return { code: payload?.code, msg: payload?.msg, data: [] };
+    }
 
     function setStatusBanner(statusType, text, detail) {
         const chip = document.getElementById('system-status-chip');
@@ -534,11 +693,64 @@
         } catch (e) { return true; }
     }
 
+    // 实时日志队列（从 API 采集）
+    const realtimeLogs = [];
+    const MAX_REALTIME_LOGS = 200;
+
+    function addRealtimeLog(type, source, msg, rawJson) {
+        const now = new Date();
+        const timeStr = now.getFullYear() + '-' +
+            String(now.getMonth()+1).padStart(2,'0') + '-' +
+            String(now.getDate()).padStart(2,'0') + ' ' +
+            String(now.getHours()).padStart(2,'0') + ':' +
+            String(now.getMinutes()).padStart(2,'0') + ':' +
+            String(now.getSeconds()).padStart(2,'0');
+
+        const initialStatus = (type === 'danger' || type === 'warn') ? '需人工确认' : '实时';
+        const entry = { time: timeStr, type, source, msg, status: initialStatus, raw: rawJson };
+        realtimeLogs.unshift(entry);
+        if (realtimeLogs.length > MAX_REALTIME_LOGS) realtimeLogs.pop();
+
+        // 同步输出到浏览器控制台
+        const logPrefix = `[${timeStr}] ${source}`;
+        if (type === 'danger') {
+            console.error(`${logPrefix} → ${msg}`);
+        } else if (type === 'warn') {
+            console.warn(`${logPrefix} → ${msg}`);
+        } else {
+            console.info(`${logPrefix} → ${msg}`);
+        }
+        console.log('%c[API原始JSON]', 'color:#57d8ff;', rawJson);
+
+        // 如果当前在日志页，自动刷新表格
+        if (document.getElementById('view-logs').classList.contains('active')) {
+            renderLogs();
+        }
+    }
+
     async function refreshStatus() {
         try {
             const resp = await fetch(API_URL, { cache: 'no-store' });
             if (!resp.ok) throw new Error();
             const data = await resp.json();
+
+            // 判断是否为空数据（所有关键字段均为 null）
+            const hasData = data.deviceId != null || data.temperature?.value != null || data.humidity?.value != null || data.light?.value != null || data.mq2?.value != null;
+
+            // 仅在有有效数据时输出完整 JSON 到控制台
+            if (hasData) {
+                console.group('%c[/api/status] 设备状态响应', 'color:#2bd576;font-weight:bold;');
+                console.log('deviceId:', data.deviceId, '| deviceName:', data.deviceName);
+                console.log('temperature:', data.temperature?.value, data.temperature?.unit || '°C');
+                console.log('humidity:', data.humidity?.value, data.humidity?.unit || '%');
+                console.log('light:', data.light?.value, data.light?.unit || 'Lux');
+                console.log('mq2:', data.mq2?.value, data.mq2?.unit || 'ppm');
+                console.log('error:', data.error?.value, '| led:', data.led?.value);
+                console.log('updatedAt:', data.updatedAt);
+                console.log('%c完整JSON:', 'color:#57d8ff;', JSON.parse(JSON.stringify(data)));
+                console.groupEnd();
+            }
+
             document.getElementById('connection-text').textContent = '已连接';
             document.getElementById('connection-text').style.color = 'var(--success)';
             setText('device-name', data.deviceName); setText('device-id', data.deviceId);
@@ -550,18 +762,45 @@
 
             const err = data.error?.value;
             setText('error-code-text', err, '--');
-            if (err === 0) { setStatusBanner('safe', '安全运行', '错误码 0，系统正常。'); setTag('led-indicator', '绿色', 'safe'); setTag('buzzer-status', 'OFF', 'off'); }
-            else if (err === 1) { setStatusBanner('warn', '警告状态', '错误码 1，检测到异常趋势。'); setTag('led-indicator', '黄色', 'warn'); setTag('buzzer-status', 'ON', 'warn'); }
-            else if (err === 2) { setStatusBanner('danger', '严重告警', '错误码 2，高风险状态。'); setTag('led-indicator', '红色', 'danger'); setTag('buzzer-status', 'ON', 'danger'); }
-            else { setStatusBanner('unknown', '未知状态', '等待数据。'); setTag('led-indicator', '--', 'off'); setTag('buzzer-status', '--', 'off'); }
+
+            // 根据 error 值生成实时日志条目
+            const sensorSummary = `temp=${data.temperature?.value ?? 'null'}, hum=${data.humidity?.value ?? 'null'}, light=${data.light?.value ?? 'null'}, mq2=${data.mq2?.value ?? 'null'}, error=${err}`;
+
+            if (err === 0) {
+                setStatusBanner('safe', '安全运行', '错误码 0，系统正常。'); setTag('led-indicator', '绿色', 'safe'); setTag('buzzer-status', 'OFF', 'off');
+                addRealtimeLog('info', `[设备状态] ${data.deviceName || data.deviceId}`, `设备运行正常 — ${sensorSummary}`, data);
+            }
+            else if (err === 1) {
+                setStatusBanner('warn', '警告状态', '错误码 1，检测到异常趋势。'); setTag('led-indicator', '黄色', 'warn'); setTag('buzzer-status', 'ON', 'warn');
+                addRealtimeLog('warn', `[设备状态] ${data.deviceName || data.deviceId}`, `检测到异常趋势(error=1) — ${sensorSummary}`, data);
+            }
+            else if (err === 2) {
+                setStatusBanner('danger', '严重告警', '错误码 2，高风险状态。'); setTag('led-indicator', '红色', 'danger'); setTag('buzzer-status', 'ON', 'danger');
+                addRealtimeLog('danger', `[设备状态] ${data.deviceName || data.deviceId}`, `高风险状态(error=2) — ${sensorSummary}`, data);
+            }
+            else {
+                setStatusBanner('unknown', '未知状态', '等待数据。'); setTag('led-indicator', '--', 'off'); setTag('buzzer-status', '--', 'off');
+                // 全部为 null 时不产生日志，避免刷屏
+                if (hasData) {
+                    addRealtimeLog('info', `[设备状态] ${data.deviceName || data.deviceId}`, `未知错误码(error=${err}) — ${sensorSummary}`, data);
+                }
+            }
         } catch (e) {
             document.getElementById('connection-text').textContent = '等待后端';
             document.getElementById('connection-text').style.color = 'var(--warning)';
             setStatusBanner('unknown', '本地演示模式', '当前无后端连接，展现默认 UI 与前端图表交互体验。');
+            console.warn('[/api/status] 请求失败:', e.message || e);
         }
     }
-    document.getElementById('refresh-btn').addEventListener('click', refreshStatus);
+    document.getElementById('refresh-btn').addEventListener('click', () => {
+        refreshStatus();
+        loadVideoStream();
+    });
+    document.getElementById('vs-refresh-btn').addEventListener('click', loadVideoStream);
     document.getElementById('logout-btn').addEventListener('click', () => { window.location.href = '/login.html'; });
+    document.getElementById('vs-player-frame').addEventListener('load', () => {
+        if (currentVideoFrameSrc) toggleVideoPlaceholder(false);
+    });
 
     // ==========================================
     // 3. 图表与阈值逻辑 (ECharts)
@@ -746,8 +985,13 @@
     ];
 
     let currentLogFilter = 'all';
+    let logDateStart = '';
+    let logDateEnd = '';
 
     function initLogs() {
+        console.group('%c[告警日志系统] 初始化加载', 'color:#57d8ff;font-weight:bold;');
+        console.log(`历史日志: ${allMockLogs.length} 条 | 实时日志: ${realtimeLogs.length} 条 | 筛选: ${currentLogFilter === 'all' ? '全部' : currentLogFilter}`);
+        console.groupEnd();
         renderLogs();
     }
 
@@ -755,7 +999,20 @@
         const tbody = document.getElementById('log-tbody');
         tbody.innerHTML = '';
 
-        const filteredLogs = allMockLogs.filter(log => currentLogFilter === 'all' || log.type === currentLogFilter);
+        // 合并实时日志 + 历史 mock 日志，实时在前
+        const allLogs = [...realtimeLogs, ...allMockLogs];
+
+        const filteredLogs = allLogs.filter(log => {
+            // 级别筛选
+            if (currentLogFilter !== 'all' && log.type !== currentLogFilter) return false;
+            // 日期范围筛选
+            if (logDateStart || logDateEnd) {
+                const logDate = log.time.split(' ')[0]; // 取 "YYYY-MM-DD" 部分
+                if (logDateStart && logDate < logDateStart) return false;
+                if (logDateEnd && logDate > logDateEnd) return false;
+            }
+            return true;
+        });
 
         if (filteredLogs.length === 0) {
             tbody.innerHTML = `<tr><td colspan="5" class="empty-log">当前分类下没有告警记录</td></tr>`;
@@ -765,25 +1022,48 @@
         filteredLogs.forEach(log => {
             const tr = document.createElement('tr');
 
-            // 匹配标签颜色
             let tagClass = '';
             let typeName = '';
             if(log.type === 'danger') { tagClass = 'danger'; typeName = '故障'; }
             else if(log.type === 'warn') { tagClass = 'warn'; typeName = '告警'; }
             else { tagClass = 'info'; typeName = '通知'; }
 
-            // 状态文字颜色
             let statusColor = '#9eb1ca';
             if (log.status === '需人工确认' || log.status === '未处理') statusColor = 'var(--warning)';
-            if (log.status === '执行成功' || log.status === '已修复') statusColor = 'var(--success)';
+            if (log.status === '执行成功' || log.status === '已修复' || log.status === '实时') statusColor = 'var(--success)';
+
+            // 如果有原始 JSON，在详细描述后附加可展开的 JSON 块
+            let msgHtml = `<span>${log.msg}</span>`;
+            if (log.raw) {
+                const jsonStr = JSON.stringify(log.raw, null, 2);
+                msgHtml += `<details style="margin-top:6px;"><summary style="cursor:pointer;color:var(--primary);font-size:13px;">查看原始 JSON</summary><pre style="margin-top:4px;padding:8px;background:rgba(0,0,0,.3);border-radius:8px;font-size:12px;color:#9eb1ca;overflow-x:auto;white-space:pre-wrap;">${jsonStr}</pre></details>`;
+            }
+
+            // 处理状态列：需人工确认/未处理 → 可点击按钮；已修复等 → 纯文本
+            let statusHtml = '';
+            if (log.status === '需人工确认' || log.status === '未处理') {
+                statusHtml = `<button class="btn btn-outline log-resolve-btn" style="padding:6px 14px;font-size:13px;border-radius:10px;">${log.status}</button>`;
+            } else {
+                statusHtml = `<span style="color:${statusColor}; font-weight:600;">${log.status}</span>`;
+            }
 
             tr.innerHTML = `
                 <td style="color:#dce9fa; font-family:monospace;">${log.time}</td>
                 <td><span class="tag ${tagClass}">${typeName}</span></td>
                 <td class="log-source">${log.source}</td>
-                <td class="log-msg">${log.msg}</td>
-                <td style="color:${statusColor}; font-weight:600;">${log.status}</td>
+                <td class="log-msg">${msgHtml}</td>
+                <td>${statusHtml}</td>
             `;
+
+            // 绑定按钮点击事件
+            const resolveBtn = tr.querySelector('.log-resolve-btn');
+            if (resolveBtn) {
+                resolveBtn.addEventListener('click', () => {
+                    log.status = '已修复';
+                    renderLogs();
+                });
+            }
+
             tbody.appendChild(tr);
         });
     }
@@ -798,11 +1078,171 @@
         });
     });
 
+    // 日志日期范围查询
+    document.getElementById('btn-log-date-search').addEventListener('click', () => {
+        logDateStart = document.getElementById('log-date-start').value || '';
+        logDateEnd = document.getElementById('log-date-end').value || '';
+        if (logDateStart && logDateEnd && logDateStart > logDateEnd) {
+            alert('起始日期不能晚于结束日期');
+            return;
+        }
+        console.log(`%c[日志筛选] 日期范围: ${logDateStart || '不限'} 至 ${logDateEnd || '不限'}`, 'color:#57d8ff;');
+        renderLogs();
+    });
+
+    // 日志日期重置
+    document.getElementById('btn-log-date-reset').addEventListener('click', () => {
+        document.getElementById('log-date-start').value = '';
+        document.getElementById('log-date-end').value = '';
+        logDateStart = '';
+        logDateEnd = '';
+        renderLogs();
+    });
+
     // 系统启动初始化
-    checkLogin().then(ok => { if(ok) refreshStatus(); });
-    setInterval(refreshStatus, 3000);
     renderCharts();
     dailyChart.dispatchAction({ type: 'dataZoom', start: 0, end: 50 });
+
+    // ==========================================
+    // 5. 视频流信息加载
+    // ==========================================
+    async function loadVideoStream() {
+        const pill = document.getElementById('vs-avail-pill');
+        const icon = document.getElementById('vs-banner-icon');
+        const name = document.getElementById('vs-display-name');
+        const desc = document.getElementById('vs-banner-desc');
+
+        try {
+            pill.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 检测中';
+            pill.style.color = 'var(--text-sub)';
+            pill.style.background = 'rgba(255,255,255,.05)';
+            pill.style.borderColor = 'var(--line)';
+
+            const response = await fetch(VIDEO_API_URL, { cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const payload = getVideoStreamsFromResponse(await response.json());
+            const okCode = payload.code == null || payload.code === 0 || payload.code === 200;
+            const stream = payload.data[0];
+
+            if (!okCode || !stream) {
+                setVideoStageState('is-offline');
+                pill.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> 无可用流';
+                pill.style.color = 'var(--danger)';
+                pill.style.background = 'rgba(255,107,107,.12)';
+                pill.style.borderColor = 'rgba(255,107,107,.24)';
+                icon.innerHTML = '<i class="fa-solid fa-video-slash"></i>';
+                icon.style.background = 'rgba(255,107,107,.15)';
+                icon.style.color = 'var(--danger)';
+                name.textContent = '暂无可用视频流';
+                desc.textContent = payload.msg || '未检测到已配置的视频流，请先检查后端视频配置。';
+                setText('vs-stream-id', '--');
+                setText('vs-device-id', '--');
+                setText('vs-mode', '--');
+                setText('vs-fallback', '--');
+                setText('vs-host', '--');
+                setText('vs-port', '--');
+                setTag('vs-ai', '--', 'off');
+                setVideoLink('vs-player-url', '');
+                setVideoLink('vs-gateway-url', '');
+                setVideoFrameSrc('');
+                setVideoPlaceholder('fa-solid fa-video-slash', '暂无可预览画面', '当前没有从接口返回可播放的视频流地址。');
+                toggleVideoPlaceholder(true);
+                setText('vs-last-refresh', formatDateTime());
+                return;
+            }
+
+            const playerUrl = stream.playerUrl || '';
+            const gatewayUrl = stream.gatewayPageUrl || '';
+            const primaryUrl = playerUrl || gatewayUrl;
+            const hostText = stream.publicHost
+                ? `${stream.publicHost}${stream.webrtcPort ? `:${stream.webrtcPort}` : ''}`
+                : '--';
+
+            setText('vs-stream-id', stream.streamId);
+            setText('vs-device-id', stream.deviceId);
+            setText('vs-mode', stream.preferredMode);
+            setText('vs-fallback', stream.fallbackMode);
+            setText('vs-host', hostText);
+            setText('vs-port', stream.webrtcPort);
+            setText('vs-last-refresh', formatDateTime());
+            setVideoLink('vs-player-url', playerUrl);
+            setVideoLink('vs-gateway-url', gatewayUrl);
+
+            if (stream.aiResultForwarded) {
+                setTag('vs-ai', '已转发', 'safe');
+            } else {
+                setTag('vs-ai', '未转发', 'off');
+            }
+
+            if (stream.available && primaryUrl) {
+                setVideoStageState('is-online');
+                pill.innerHTML = '<i class="fa-solid fa-circle-check"></i> 在线';
+                pill.style.color = 'var(--success)';
+                pill.style.background = 'rgba(43,213,118,.12)';
+                pill.style.borderColor = 'rgba(43,213,118,.24)';
+                icon.innerHTML = '<i class="fa-solid fa-circle-play"></i>';
+                icon.style.background = 'rgba(43,213,118,.15)';
+                icon.style.color = 'var(--success)';
+                name.textContent = stream.displayName || '实时视频流';
+                desc.textContent = `视频流在线，优先 ${stream.preferredMode || '--'}，回退 ${stream.fallbackMode || '--'}，支持直接预览。`;
+                const frameChanged = setVideoFrameSrc(primaryUrl);
+                if (frameChanged) {
+                    setVideoPlaceholder('fa-solid fa-spinner fa-spin', '播放器载入中', '如果画面暂未出现，可稍候片刻或使用下方按钮在新窗口打开。');
+                    toggleVideoPlaceholder(true);
+                } else {
+                    toggleVideoPlaceholder(false);
+                }
+                return;
+            }
+
+            setVideoStageState(primaryUrl ? 'is-offline' : 'is-warning');
+            pill.innerHTML = `<i class="fa-solid ${primaryUrl ? 'fa-circle-xmark' : 'fa-triangle-exclamation'}"></i> ${primaryUrl ? '离线' : '未配置地址'}`;
+            pill.style.color = primaryUrl ? 'var(--danger)' : 'var(--warning)';
+            pill.style.background = primaryUrl ? 'rgba(255,107,107,.12)' : 'rgba(255,184,77,.14)';
+            pill.style.borderColor = primaryUrl ? 'rgba(255,107,107,.24)' : 'rgba(255,184,77,.24)';
+            icon.innerHTML = `<i class="fa-solid ${primaryUrl ? 'fa-circle-xmark' : 'fa-triangle-exclamation'}"></i>`;
+            icon.style.background = primaryUrl ? 'rgba(255,107,107,.15)' : 'rgba(255,184,77,.16)';
+            icon.style.color = primaryUrl ? 'var(--danger)' : 'var(--warning)';
+            name.textContent = stream.displayName || '视频流';
+            desc.textContent = primaryUrl
+                ? '已获取到地址，但当前 available=false，可使用下方链接做人工排查。'
+                : '后端暂未下发 playerUrl 或 gatewayPageUrl，请检查视频流服务配置。';
+            setVideoFrameSrc('');
+            setVideoPlaceholder(
+                primaryUrl ? 'fa-solid fa-video-slash' : 'fa-solid fa-triangle-exclamation',
+                primaryUrl ? '视频流暂不可用' : '尚未配置播放地址',
+                primaryUrl
+                    ? '播放器入口已保留，但当前流状态为离线或未就绪。'
+                    : '请先在后端补齐播放器地址或网关页面地址。'
+            );
+            toggleVideoPlaceholder(true);
+        } catch (error) {
+            setVideoStageState('is-warning');
+            pill.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> 连接失败';
+            pill.style.color = 'var(--warning)';
+            pill.style.background = 'rgba(255,184,77,.14)';
+            pill.style.borderColor = 'rgba(255,184,77,.24)';
+            icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            icon.style.background = 'rgba(255,184,77,.16)';
+            icon.style.color = 'var(--warning)';
+            name.textContent = '视频流服务连接失败';
+            desc.textContent = '当前未能从 /api/video/streams 拉取数据，请检查后端接口或网络连通性。';
+            setVideoFrameSrc('');
+            setVideoPlaceholder('fa-solid fa-triangle-exclamation', '视频流加载失败', '接口请求失败时会保留现有模块结构，后端接通后即可直接恢复展示。');
+            toggleVideoPlaceholder(true);
+            setText('vs-last-refresh', formatDateTime());
+        }
+    }
+
+    checkLogin().then(ok => {
+        if (ok) {
+            refreshStatus();
+            loadVideoStream();
+        }
+    });
+    setInterval(refreshStatus, 3000);
+    setInterval(loadVideoStream, 15000);
 </script>
 </body>
 </html>
